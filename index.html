@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipi má narozeniny! 🎉</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffe6f2;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+            z-index: 10;
+        }
+        h1 { color: #d63384; margin-bottom: 10px; }
+        p { font-size: 18px; line-height: 1.5; }
+        input[type="text"] {
+            width: 85%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 2px solid #ffb3d9;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+        button {
+            background-color: #d63384;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+        button:hover { background-color: #a82063; transform: scale(1.05); }
+        #message { margin-top: 15px; font-weight: bold; min-height: 24px; }
+        .hidden { display: none; }
+
+        /* Konfety animace */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="bg-music" loop>
+    <source src="hudba.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container" id="game-container">
+    <h1 id="title">Všechno nejlepší! 🎉</h1>
+    <p id="question-text">Přece sis nemyslela, že to budeš mít tak jednoduché... Jsi připravená?</p>
+    
+    <input type="text" id="answer-input" class="hidden" placeholder="Tvoje odpověď...">
+    <br>
+    <button id="action-button" onclick="startGame()">Začít hru!</button>
+    
+    <p id="message"></p>
+</div>
+
+<script>
+    // --- SEM DOPLŇ SVÉ OTÁZKY A ODPOVĚDI ---
+    const questions = [
+        { q: "Kolik tě, si myslíš, čeká otázek? (Tvůj věk - věk Odieho = moje oblíbené číslo)", a: "11" },
+	{ q: "Jaké je moje oblíbené číslo?", a: "11" },
+	{ q: "Jakou SPZ má naše bublina?", a: "1ABN025" },
+        { q: "Kdy mám svátek? (DD.MM)", a: "24.04" },
+        { q: "Jak se jmenovala moje mamka za svobodna?", a: "zelena" },
+	{ q: "Jaký je můj nejoblíbenější český film?", a: "pelisky" },
+	{ q: "Kam pojedeme 24. dubna? (Dvě slova)", a: "ripska pout" },
+	{ q: "Kdy se ženil Semik? (DD.MM)", a: "20.07" },
+	{ q: "Po angažmá v jakém klubu jsem ukončil hokejovou kariéru?", a: "kolin" },
+	{ q: "Jaké je moje nejoblíbenější jídlo?", a: "pizza" },
+	{ q: "Jaká je současná výše Repo sazby (%)?", a: "3,50" },
+    ];
+
+    // --- SEM DOPLŇ FINÁLNÍ TEXT ---
+    const finalMessage = "Gratuluji Pipi! Zvládla jsi to. Svůj dárek si tedy zasloužíš! Všechno nejlepší, ať se ti vše daří, buď pořád tak skvělý Pipajz, já tu pro tebe vždycky budu! ❤️ Pro svůj dárek si skoč do sklepa. 😜 Miluju tě!";
+
+    let currentQuestion = 0;
+    const music = document.getElementById('bg-music');
+
+    function normalizeString(str) {
+        return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    function startGame() {
+        // Spuštění hudby (prohlížeč to povolí po kliknutí na tlačítko)
+        music.play().catch(e => console.log("Hudba čeká na povolení"));
+
+        document.getElementById('title').innerText = "Otázka č. " + (currentQuestion + 1);
+        document.getElementById('question-text').innerText = questions[currentQuestion].q;
+        document.getElementById('answer-input').classList.remove('hidden');
+        document.getElementById('answer-input').value = "";
+        document.getElementById('answer-input').focus();
+        
+        let btn = document.getElementById('action-button');
+        btn.innerText = "Ověřit";
+        btn.onclick = checkAnswer;
+        document.getElementById('message').innerText = "";
+    }
+
+    function checkAnswer() {
+        let userAnswer = document.getElementById('answer-input').value;
+        let correctAnswer = questions[currentQuestion].a;
+        let msg = document.getElementById('message');
+
+        if (normalizeString(userAnswer) === normalizeString(correctAnswer)) {
+            msg.innerText = "Skvěle! 🥰";
+            msg.style.color = "#28a745";
+            currentQuestion++;
+
+            setTimeout(() => {
+                msg.innerText = "";
+                if (currentQuestion < questions.length) {
+                    startGame();
+                } else {
+                    showFinale();
+                }
+            }, 1000);
+        } else {
+            msg.innerText = "To není úplně ono, zkus to znovu! 😜";
+            msg.style.color = "#dc3545";
+        }
+    }
+
+    function showFinale() {
+        document.getElementById('title').innerText = "MÁŠ TO! 🎁";
+        document.getElementById('question-text').innerText = finalMessage;
+        document.getElementById('answer-input').classList.add('hidden');
+        document.getElementById('action-button').classList.add('hidden');
+        document.getElementById('message').innerText = "";
+        startConfetti();
+    }
+
+    function startConfetti() {
+        const colors = ['#d63384', '#ffb3d9', '#ffd700', '#ffffff', '#00e5ff'];
+        for (let i = 0; i < 150; i++) {
+            const confetto = document.createElement('div');
+            confetto.className = 'confetti';
+            confetto.style.left = Math.random() * 100 + 'vw';
+            confetto.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetto.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            confetto.style.opacity = Math.random();
+            if (Math.random() > 0.5) confetto.style.borderRadius = '50%';
+            document.body.appendChild(confetto);
+        }
+    }
+</script>
+
+</body>
+</html>
